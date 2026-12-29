@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Matt's Workout App</title>
+<title>Matt's Workout App ✈️</title>
 <meta name="claude:search" content="A phone workout tracker for a four-session upper and lower body muscle-building rotation. The user starts the next workout, logs weights and reps, runs a rest timer, plans gym days around a changing work roster and tracks body weight. Sky-blue page with a white boarding-pass style card. Also called a gym log, lifting app or strength program.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!--app-->
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-title" content="Workout App"><meta name="theme-color" content="#1668b8">
+<meta name="apple-mobile-web-app-title" content="Matt's Workout App"><meta name="theme-color" content="#1668b8">
 <!--/app-->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
@@ -17,6 +17,7 @@ main{max-width:640px;margin:auto;padding:18px 16px}
 h1,h2,h3,.big{font-family:"Barlow Semi Condensed","Arial Narrow",sans-serif;line-height:1.08;margin:0}
 h1{font-size:34px;font-weight:700}h2{font-size:25px;font-weight:700}h3{font-size:20px;font-weight:600}
 p{margin:6px 0}
+.brand{font:600 18px "Barlow Semi Condensed","Arial Narrow",sans-serif;opacity:.85;margin:0 0 8px}
 button,input,select,textarea{font:inherit;color:inherit}
 button{min-height:44px;border:0;border-radius:10px;background:var(--soft);color:var(--ink);font-weight:600;padding:8px 14px;cursor:pointer;touch-action:manipulation}
 button.go{background:var(--hot);color:var(--hotink);width:100%;min-height:54px;font-size:19px}
@@ -48,6 +49,7 @@ ul.list{list-style:none;margin:0 0 14px;padding:0}ul.list li{display:flex;justif
 .set{display:grid;grid-template-columns:16px minmax(56px,1fr) 128px 48px;gap:8px;align-items:center;padding:5px 0}
 .set.nw{grid-template-columns:16px 1fr 48px}
 .set input{text-align:center;font-weight:600}
+.wt small{display:block;text-align:center;font-size:13px;color:var(--mute);min-height:16px}
 .step{display:grid;grid-template-columns:40px 1fr 40px}.step button{padding:0;font-size:22px}.step input{padding:0;border-color:transparent}
 .ok{padding:0;font-size:22px;border:2px solid var(--line);background:none}.ok[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:var(--hotink)}
 .hd{font-size:14px;color:var(--mute);text-align:center}
@@ -110,9 +112,10 @@ const add=(s,n)=>{const d=day(s);d.setDate(d.getDate()+n);return iso(d)}, gap=(a
 const nice=s=>day(s).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}), short=s=>day(s).toLocaleDateString('en-US',{month:'short',day:'numeric'});
 const isD=s=>/^\d{4}-\d\d-\d\d$/.test(s), num=(v,m=2000)=>{v=parseFloat(v);return v>=0&&v<=m?v:0};
 const conv=(w,a,b)=>a===b?w:Math.round((a==='lb'?w/2.20462:w*2.20462)*2)/2;
+const oth=u=>u==='kg'?'lb':'kg', also=w=>w?'≈ '+conv(w,S.unit,oth(S.unit))+' '+oth(S.unit):'', fmt=w=>w+' '+S.unit+(w?` (${conv(w,S.unit,oth(S.unit))} ${oth(S.unit)})`:'');
 const ex=k=>{const h=k.endsWith('_h'),e=E[h?k.slice(0,-2):k];if(!e)return;return h?{...e,n:e.alt[0],lo:e.alt[1],hi:e.alt[2],inc:e.alt[3],cue:e.alt[4]}:e};
 // ---------- state ----------
-const blank=()=>({v:1,unit:'lb',next:0,mode:'g',light:false,plan:{},logs:[],bw:[],draft:null});
+const blank=()=>({v:2,unit:'kg',next:0,mode:'g',light:false,plan:{},logs:[],bw:[],draft:null});
 const cSets=(a,done)=>(Array.isArray(a)?a:[]).slice(0,10).map(s=>({w:num(s?.w),r:num(s?.r,999),...(done?{done:!!s?.done}:{})}));
 function clean(o){
  const s=blank(); if(!o||typeof o!=='object')return s;
@@ -124,6 +127,7 @@ function clean(o){
  if(o.draft){const d=o.draft;s.draft={w:wi(d.w),u:un(d.u),light:!!d.light,id:num(d.id,1e15),d:isD(d.d)?d.d:'',swap:{},sets:{}};
   for(const k in d.swap||{})if(E[k])s.draft.swap[k]=!!d.swap[k];
   for(const k in d.sets||{})if(ex(k))s.draft.sets[k]=cSets(d.sets[k],1)}
+ if((o.v||1)<2&&!s.logs.length&&!s.bw.length&&!s.draft)s.unit='kg';
  return s;
 }
 let S=blank(),had=false,canSave=true,tab='today',msg='',undo=null,pick='',arm='';
@@ -136,10 +140,10 @@ function advise(k,ago=today()){
  const e=ex(k),p=past(k),inc=e.inc&&e.inc[S.unit==='kg'?1:0],sec=/seconds/.test(e.n),u=sec?'seconds':'reps';
  if(!p.length)return{w:0,r:[e.lo],t:e.inc?`First time: pick a weight you could lift about ${e.lo+4} times, and do ${e.lo}.`:`First time: aim for ${e.lo} ${u} with clean form.`};
  const a=p[0].s,w=Math.max(...a.map(s=>s.w)),top=a.length>=e.s&&a.every(s=>s.r>=e.hi&&s.w===w),down=x=>Math.max(inc,Math.round(x*.9/inc)*inc),low=s=>s.some(q=>q.r<e.lo);
- const last=e.inc?`Last: ${w} ${S.unit} × ${a.map(s=>s.r).join(', ')}.`:`Last: ${a.map(s=>s.r).join(', ')} ${u}.`;
+ const last=e.inc?`Last: ${fmt(w)} × ${a.map(s=>s.r).join(', ')}.`:`Last: ${a.map(s=>s.r).join(', ')} ${u}.`;
  if(!e.inc)return{w:0,r:a.map(s=>s.r),t:last+(top?' Top of the range. Slow it down to make it harder.':` Beat it by ${sec?'5 seconds':'one rep'}.`)};
  if(w&&gap(p[0].d,ago)>21)return{w:down(w),r:[e.lo],t:last+' It has been over three weeks, so start about 10% lighter.'};
- if(top)return{w:w+inc,r:[e.lo],t:last+` You earned it: go up to ${w+inc} ${S.unit}.`};
+ if(top)return{w:w+inc,r:[e.lo],t:last+` You earned it: go up to ${fmt(w+inc)}.`};
  if(low(a)&&p[1]&&low(p[1].s)&&Math.max(...p[1].s.map(s=>s.w))<=w&&w)return{w:down(w),r:[e.lo],t:last+' Stuck twice, so drop about 10% and build back up.'};
  return{w,r:a.map(s=>s.r),t:last+` Same weight, try to add a rep. Go heavier once every set hits ${e.hi}.`};
 }
@@ -176,7 +180,7 @@ log(){
  const pr=pick?ls.filter(l=>l.ex.some(e=>e.k===pick)).slice(0,10).reverse().map(l=>{const s=l.ex.find(e=>e.k===pick).s.map(s=>({w:conv(s.w,l.u,S.unit),r:s.r})).sort((a,b)=>b.w-a.w||b.r-a.r)[0];return{d:l.d,...s}}):[],mx=Math.max(1,...pr.map(p=>p.w));
  return `<h1>Your log</h1>${!ls.length?'<section class="card"><h3>Nothing here yet</h3><p>Finish your first workout and it shows up here, with a progress chart for each lift.</p></section>':`
  <section class="card"><h2>Progress</h2><label class="mute" for="pick">Best set each session</label><select id="pick">${ks.map(k=>`<option value="${k}" ${k===pick?'selected':''}>${ex(k).n}${k.endsWith('_h')?' (hotel)':''}</option>`).join('')}</select>
- ${pr.map(p=>`<div class="bar"><span>${short(p.d)}</span><div><b style="width:${Math.max(38,p.w/mx*100)}%">${p.w} × ${p.r}</b></div></div>`).join('')}</section>
+ ${pr.map(p=>`<div class="bar"><span>${short(p.d)}</span><div><b style="width:${Math.max(38,p.w/mx*100)}%">${p.w} × ${p.r}<span style="font-weight:400"> · ${conv(p.w,S.unit,oth(S.unit))} ${oth(S.unit)}</span></b></div></div>`).join('')}</section>
  <section class="card"><h2>Workouts</h2>${ls.map(l=>`<details><summary><span>${W[l.w].n}${l.light?' (short)':''}</span><span class="mute">${nice(l.d)}</span></summary><ul class="list">${l.ex.map(e=>`<li><span>${ex(e.k).n}</span><span class="mute">${ex(e.k).inc?e.s.map(s=>conv(s.w,l.u,S.unit)+'×'+s.r).join(' '):e.s.map(s=>s.r).join(', ')}</span></li>`).join('')}</ul><div class="row"><button data-a="edit" data-v="${l.id}">Edit</button><button data-a="del" data-v="${l.id}">Delete</button></div></details>`).join('')}</section>`}
  <section class="card"><h2>Backup</h2><p>Your log lives only on this phone. Copy a backup now and then and paste it into your notes.</p><div class="row"><button data-a="copy">Copy backup</button><button data-a="showr">Restore</button></div><div id="bk"></div></section>`},
 guide(){
@@ -196,7 +200,7 @@ guide(){
  <section class="card"><h2>Set it up once</h2>
  <p><b>Put it on your home screen.</b> iPhone: open the link in Safari, tap Share, then <b>Add to Home Screen</b>. Android: open it in Chrome, tap the ⋮ menu, then <b>Add to Home screen</b>.</p>
  <p><b>Always open it from that icon.</b> It works without signal, and your log stays on this phone.</p>
- <p><b>Pick pounds or kilograms</b> in the Guide tab.</p></section>
+ <p><b>Weights are in kilograms,</b> with pounds shown underneath so you can match American gym plates and dumbbells. You can switch to pounds in the Guide tab; your history converts.</p></section>
  <section class="card"><h2>Do a workout</h2>
  <p><b>1. Open Today.</b> It shows the next workout in line. There are four, done in order: Upper A, Lower A, Upper B, Lower B. Tap a different one at the top if you need to.</p>
  <p><b>2. Choose Full gym or Hotel gym,</b> then tap <b>Start workout</b>.</p>
@@ -220,12 +224,12 @@ function workout(){
  ${w.x.map(id=>{const k=kOf(id),e=ex(k),ss=sets(k);return`<section class="card" id="c-${id}"><div class="row sp" style="flex-wrap:nowrap"><h2>${e.n}</h2>${E[id].alt[0]===E[id].n?'':`<button data-a="swap" data-v="${id}">${D.swap[id]?'Undo swap':'Swap'}</button>`}</div>
  <p class="mute">${ss.length} sets of ${e.lo}–${e.hi} · rest ${e.rest>=90?e.rest/60+' min':e.rest+' s'}</p><p>${e.cue}</p><p class="tip">${advise(k).t}</p>
  <div class="set ${e.inc?'':'nw'} hd"><span></span>${e.inc?`<span>${S.unit}</span>`:''}<span>${/seconds/.test(e.n)?'seconds':'reps'}</span><span>done</span></div>
- ${ss.map((s,i)=>`<div class="set ${e.inc?'':'nw'}"><b>${i+1}</b>${e.inc?`<input id="w-${k}-${i}" data-k="${k}" data-i="${i}" data-f="w" inputmode="decimal" aria-label="Set ${i+1} weight" value="${s.w||''}" placeholder="0">`:''}<div class="step"><button data-a="r" data-k="${k}" data-i="${i}" data-v="-1" aria-label="Fewer">−</button><input id="r-${k}-${i}" data-k="${k}" data-i="${i}" data-f="r" inputmode="numeric" aria-label="Set ${i+1} reps" value="${s.r}"><button data-a="r" data-k="${k}" data-i="${i}" data-v="1" aria-label="More">+</button></div><button class="ok" data-a="ok" data-k="${k}" data-i="${i}" aria-pressed="${s.done}" aria-label="Set ${i+1} done">✓</button></div>`).join('')}</section>`}).join('')}
+ ${ss.map((s,i)=>`<div class="set ${e.inc?'':'nw'}"><b>${i+1}</b>${e.inc?`<div class="wt"><input id="w-${k}-${i}" data-k="${k}" data-i="${i}" data-f="w" inputmode="decimal" aria-label="Set ${i+1} weight" value="${s.w||''}" placeholder="0"><small id="l-${k}-${i}">${also(s.w)}</small></div>`:''}<div class="step"><button data-a="r" data-k="${k}" data-i="${i}" data-v="-1" aria-label="Fewer">−</button><input id="r-${k}-${i}" data-k="${k}" data-i="${i}" data-f="r" inputmode="numeric" aria-label="Set ${i+1} reps" value="${s.r}"><button data-a="r" data-k="${k}" data-i="${i}" data-v="1" aria-label="More">+</button></div><button class="ok" data-a="ok" data-k="${k}" data-i="${i}" aria-pressed="${s.done}" aria-label="Set ${i+1} done">✓</button></div>`).join('')}</section>`}).join('')}
  <button class="go" data-a="finish">${arm==='finish'?`Tap again to finish with ${dn} of ${tot} sets`:D.id?'Save changes':'Finish workout'}</button><button class="link" data-a="discard">${arm==='discard'?'Tap again to discard':D.id?'Cancel editing':'Discard this workout'}</button>`;
 }
 function draw(topp){
  const note=msg||(!canSave?'This browser is not letting the app save. Turn off private browsing, or copy a backup from the Log tab.':framed?'Preview copy: your phone may clear this log when the browser closes. Use the installed app for real workouts.':'');
- $('#app').innerHTML=(note?`<div class="card row sp" role="status" style="margin-top:0"><span>${esc(note)}</span>${undo?'<button data-a="undo">Undo</button>':''}</div>`:'')+V[tab]();
+ $('#app').innerHTML=`<div class="brand">Matt's Workout App ✈️</div>`+(note?`<div class="card row sp" role="status" style="margin-top:0"><span>${esc(note)}</span>${undo?'<button data-a="undo">Undo</button>':''}</div>`:'')+V[tab]();
  $('#tabs').innerHTML=[['today',S.draft?'Workout':'Today'],['plan','Plan'],['log','Log'],['guide','Guide'],['help','Help']].map(([v,t])=>`<button data-a="tab" data-v="${v}" ${v===tab?'aria-current="page"':''}>${t}</button>`).join('');
  if(topp)scrollTo(0,0);
 }
@@ -263,7 +267,7 @@ const A={
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(!/^(finish|discard)$/.test(a)||arm!==a)arm='';if(a!=='undo')undo=null;msg='';A[a](b.dataset.v,b.dataset);save()});
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
- if(d.f){const a=S.draft.sets[d.k],i=+d.i;a[i][d.f]=num(t.value.replace(',','.'));if(d.f==='w')a.forEach((s,j)=>{if(j>i&&!s.done){s.w=a[i].w;const q=$(`#w-${d.k}-${j}`);if(q)q.value=t.value}});save()}
+ if(d.f){const a=S.draft.sets[d.k],i=+d.i;a[i][d.f]=num(t.value.replace(',','.'));if(d.f==='w')a.forEach((s,j)=>{if(j>i&&!s.done){s.w=a[i].w;const q=$(`#w-${d.k}-${j}`);if(q)q.value=t.value}if(j>=i){const m=$(`#l-${d.k}-${j}`);if(m)m.textContent=also(s.w)}});save()}
  else if(t.id==='pick'){pick=t.value;draw()} else if(t.id==='dd'&&isD(t.value)){S.draft.d=t.value;save()}});
 document.addEventListener('focusin',e=>{if(e.target.dataset.f)e.target.select()});
 let seen=today();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&seen!==today()){seen=today();if(!S.draft)draw()}});
