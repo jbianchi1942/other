@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Matt's lifting log</title>
+<title>Matt's Workout App</title>
 <meta name="claude:search" content="A phone workout tracker for a four-session upper and lower body muscle-building rotation. The user starts the next workout, logs weights and reps, runs a rest timer, plans gym days around a changing work roster and tracks body weight. Sky-blue page with a white boarding-pass style card. Also called a gym log, lifting app or strength program.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!--app-->
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-title" content="Lifting log"><meta name="theme-color" content="#1668b8">
+<meta name="apple-mobile-web-app-title" content="Workout App"><meta name="theme-color" content="#1668b8">
 <!--/app-->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
@@ -60,8 +60,8 @@ ul.list{list-style:none;margin:0 0 14px;padding:0}ul.list li{display:flex;justif
 .bar{display:grid;grid-template-columns:58px 1fr;gap:8px;align-items:center;margin:6px 0;font-size:15px}.bar div{background:var(--soft);border-radius:6px}.bar b{display:block;background:var(--sky);color:#fff;border-radius:6px;padding:4px 8px;white-space:nowrap;font-weight:600}
 details{border-top:1px solid var(--line);padding:4px 0}summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font-weight:600}
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--deep);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:3}
-nav div{max-width:640px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-nav button{background:none;color:#fff}nav [aria-current=page]{background:#fff;color:#0b2036}
+nav div{max-width:640px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+nav button{background:none;color:#fff;padding:8px 2px}nav [aria-current=page]{background:#fff;color:#0b2036}
 #timer{position:fixed;left:12px;right:12px;bottom:calc(68px + env(safe-area-inset-bottom,0px));max-width:616px;margin:auto;background:var(--hot);color:var(--hotink);border-radius:14px;padding:8px 12px;display:flex;align-items:center;gap:8px;z-index:3}
 #timer[hidden]{display:none}#timer b{font:700 28px "Barlow Semi Condensed",sans-serif;flex:1;font-variant-numeric:tabular-nums}#timer button{background:#fff;color:#1d0a02}
 </style>
@@ -190,7 +190,29 @@ guide(){
  <p><b>Warm up first.</b> Five minutes easy, then two or three lighter sets of the first lift.</p></section>
  <section class="card"><h2>Eat to grow</h2><p>Lifting without extra food will not add much size. Aim for roughly 250 calories a day above what keeps your weight steady. A slow gain keeps more of it muscle.</p>${t||`<div class="facts"><span><b>~2,700</b>calories a day</span><span><b>115–165 g</b>protein a day</span><span><b>${S.unit==='kg'?'0.2–0.4 kg':'0.4–0.8 lb'}</b>gain per week</span></div><p class="mute">Starting estimates. Log your weight below and the app adjusts them to what the scale really does.</p>`}
  <label for="bwi">Today's weight (${S.unit})</label><div class="row" style="flex-wrap:nowrap"><input id="bwi" inputmode="decimal" autocomplete="off"><button data-a="bw">Save</button></div>${z?'<button class="link" data-a="bwdel">Remove last weigh-in</button>':''}</section>
- <section class="card"><h2>Units</h2>${seg('unit',S.unit,[['lb','Pounds'],['kg','Kilograms']])}<p class="mute">Sharp or lasting pain means stop that lift and swap it. If you have an injury or a heart, kidney or other health condition, check with a doctor before starting or changing your protein intake.</p></section>`}
+ <section class="card"><h2>Units</h2>${seg('unit',S.unit,[['lb','Pounds'],['kg','Kilograms']])}<p class="mute">Sharp or lasting pain means stop that lift and swap it. If you have an injury or a heart, kidney or other health condition, check with a doctor before starting or changing your protein intake.</p></section>`},
+ help(){
+ return `<h1>How to use the app</h1><p>Everything you need, step by step. Tap Help at the bottom any time to come back here.</p>
+ <section class="card"><h2>Set it up once</h2>
+ <p><b>Put it on your home screen.</b> iPhone: open the link in Safari, tap Share, then <b>Add to Home Screen</b>. Android: open it in Chrome, tap the ⋮ menu, then <b>Add to Home screen</b>.</p>
+ <p><b>Always open it from that icon.</b> It works without signal, and your log stays on this phone.</p>
+ <p><b>Pick pounds or kilograms</b> in the Guide tab.</p></section>
+ <section class="card"><h2>Do a workout</h2>
+ <p><b>1. Open Today.</b> It shows the next workout in line. There are four, done in order: Upper A, Lower A, Upper B, Lower B. Tap a different one at the top if you need to.</p>
+ <p><b>2. Choose Full gym or Hotel gym,</b> then tap <b>Start workout</b>.</p>
+ <p><b>3. Follow each exercise.</b> The tip in the box tells you what weight and reps to aim for, based on last time. Fix the weight if needed, use − and + for reps.</p>
+ <p><b>4. Tap ✓ after each set.</b> A rest timer starts at the bottom and beeps when rest is over. Use <b>+30 s</b> for more rest or <b>Skip</b> to go on.</p>
+ <p><b>5. Missing a machine?</b> Tap <b>Swap</b> for an alternative exercise.</p>
+ <p><b>6. Tap Finish workout</b> at the bottom. The app saves it and lines up the next one.</p>
+ <p class="tip">You can leave the app mid-workout. It stays open where you left it until you finish or discard it.</p></section>
+ <section class="card"><h2>Plan your week</h2>
+ <p>In <b>Plan</b>, tap the days you can train: once for full gym, twice for hotel gym, again to clear. The workouts fill in by themselves, and a missed day just slides forward.</p></section>
+ <section class="card"><h2>Check your progress</h2>
+ <p>In <b>Log</b>, pick a lift to see your best set each session. Tap a past workout to see it, <b>Edit</b> it or <b>Delete</b> it.</p>
+ <p>In <b>Guide</b>, enter your weight once or twice a week. After two weeks it tells you whether to eat more or less.</p></section>
+ <section class="card"><h2>Keep your log safe</h2>
+ <p>Your log is saved only on this phone. Every couple of weeks, go to <b>Log</b>, tap <b>Copy backup</b>, and paste it into Notes or an email to yourself.</p>
+ <p>New phone, or the log disappeared? Tap <b>Restore</b> in Log and paste your last backup.</p></section>`}
 };
 function workout(){
  const D=S.draft,w=W[D.w],tot=w.x.reduce((n,i)=>n+sets(kOf(i)).length,0),dn=w.x.reduce((n,i)=>n+sets(kOf(i)).filter(s=>s.done).length,0);
@@ -204,7 +226,7 @@ function workout(){
 function draw(topp){
  const note=msg||(!canSave?'This browser is not letting the app save. Turn off private browsing, or copy a backup from the Log tab.':framed?'Preview copy: your phone may clear this log when the browser closes. Use the installed app for real workouts.':'');
  $('#app').innerHTML=(note?`<div class="card row sp" role="status" style="margin-top:0"><span>${esc(note)}</span>${undo?'<button data-a="undo">Undo</button>':''}</div>`:'')+V[tab]();
- $('#tabs').innerHTML=[['today',S.draft?'Workout':'Today'],['plan','Plan'],['log','Log'],['guide','Guide']].map(([v,t])=>`<button data-a="tab" data-v="${v}" ${v===tab?'aria-current="page"':''}>${t}</button>`).join('');
+ $('#tabs').innerHTML=[['today',S.draft?'Workout':'Today'],['plan','Plan'],['log','Log'],['guide','Guide'],['help','Help']].map(([v,t])=>`<button data-a="tab" data-v="${v}" ${v===tab?'aria-current="page"':''}>${t}</button>`).join('');
  if(topp)scrollTo(0,0);
 }
 // ---------- rest timer ----------
